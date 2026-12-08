@@ -121,6 +121,13 @@ jobs:
           # (INJECT_NPM_MAJORS, src/wrapper.rs). One npm on macOS: the other
           # lines run on Linux (linux-npm); macOS bills 10x.
           node-version: 24.22.1
+      # The Rust unit tests that place clones (src/serve.rs) skip themselves
+      # where the filesystem cannot clone, which is the ext4 disk of the
+      # linux job; APFS here can, so this is where they run in CI.
+      - name: cargo test
+        env:
+          RUSTFLAGS: -D warnings
+        run: cargo test --release
       - name: build
         env:
           RUSTFLAGS: -D warnings

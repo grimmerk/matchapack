@@ -64,7 +64,7 @@ Where plain npm or Yarn itself varies between two runs (install scripts that wri
 
 ### Unit tests
 
-`cargo test` runs about 150 Rust unit tests: the clone server's validation of sources and destinations (with symlinked parents inside and outside the project), both placement paths, concurrent requests over a socket, the store's layout, fill, comparison and decline list, the project records and `store gc`, `uninstall`'s refusals, the routed words (the table in `src/wrapper.rs` against both shell files), the fingerprint list, the run log and the report. On a filesystem that cannot clone (the ext4 disk of the Linux job in continuous integration, CI), the placement tests skip themselves and the validation tests still run.
+`cargo test` runs about 190 Rust unit tests: the clone server's validation of sources and destinations (with symlinked parents inside and outside the project), both placement paths, concurrent requests over a socket, the store's layout, fill, comparison and decline list, the project records and `store gc`, `uninstall`'s refusals, the routed words (the table in `src/wrapper.rs` against both shell files), the fingerprint list, the run log and the report. On a filesystem that cannot clone (the ext4 disk of the Linux job in continuous integration, CI), the placement tests skip themselves and the validation tests still run; the macOS job runs them all on APFS.
 
 ### End-to-end suites
 
@@ -115,7 +115,7 @@ The fixtures name their tarballs (`fixtures/optional-upward/tarballs`) by the pl
 |---|---|---|
 | `linux` | Ubuntu | `cargo test` and a release build with warnings as errors; `test-shells.sh` in Docker (bash, zsh, fish with stubs); the canary's decisions; the benchmark script's own logic; the npm launcher; fish with the real binary and real npm, and the yarn function (macOS-only, so loaded by hand) with real Yarn 1 to check its route, arguments and status, not clones; the hand-over where nothing can be cloned (ext4, and `EXDEV` with an empty and a filled store) |
 | `linux-npm` | Ubuntu, one job per npm line: 10.9.10, 11.21.2, 12.2.2 | `test-inject.sh` and `verify-npm.sh` with the work directories on a loop-mounted Btrfs, so the hook really clones |
-| `macos` | macOS 15, Node 24.22.1 (npm 11.19.1), Node 22.14.0 as a second Node | the safety, routing, store and inject suites; the fixture harness with byte-identical hidden lockfiles; the Yarn 1 harness and engine with Yarn 1.22.22, including the cross-Node and two-volume cases and the route in fish |
+| `macos` | macOS 15, Node 24.22.1 (npm 11.19.1), Node 22.14.0 as a second Node | `cargo test` with warnings as errors, where the placement tests run (APFS clones); the safety, routing, store and inject suites; the fixture harness with byte-identical hidden lockfiles; the Yarn 1 harness and engine with Yarn 1.22.22, including the cross-Node and two-volume cases and the route in fish |
 
 The npm versions are pinned, never "the newest", so a new npm release cannot turn an unrelated pull request red. The canary below says when a newer release passes; a person moves the pins.
 
