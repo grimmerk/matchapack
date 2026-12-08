@@ -67,7 +67,7 @@ Yes. For npm, `npm ci` inside a workspace member installs into the workspace roo
 
 ## Does it work on Windows?
 
-No. There is no Windows build, and nothing has been built or tested there.
+No. There is no Windows build, and nothing has been built or tested there. [#31](https://github.com/grimmerk/matchapack/issues/31) records why (NTFS cannot clone) and what support on a ReFS Dev Drive would take.
 
 ## Does my team have to change anything?
 
