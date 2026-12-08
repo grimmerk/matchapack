@@ -668,10 +668,24 @@ echo "fake $flavor: no $name" >&2; exit 127
             assert!(env["PATH"].starts_with(&format!("{}/img/yarn/1.22.22/bin:{}/img/node/22.0.0/bin:", t.display(), t.display())), "{flavor}: the shim's PATH");
             assert!(!env.contains_key("HOME"), "{flavor}: a variable the launcher removed is not passed on");
             assert!(!env.contains_key("NODE_OPTIONS") || std::env::var_os("NODE_OPTIONS").is_some(), "{flavor}: not the probe's NODE_OPTIONS");
-            if std::env::var_os("DYLD_FALLBACK_LIBRARY_PATH").is_some() {
+            if std::env::var_os("DYLD_FALLBACK_LIBRARY_PATH").is_some() && bin_bash_strips_dyld() {
                 assert!(!env.contains_key("DYLD_FALLBACK_LIBRARY_PATH"), "{flavor}: macOS removed it behind the bash shim, so node does not get it");
             }
         }
+    }
+
+    /// Whether this machine drops `DYLD_*` variables when it starts
+    /// `/bin/bash`, as macOS does with System Integrity Protection on. GitHub's
+    /// macOS runners run with it off: there the bash shim passes the variable
+    /// on, node gets it as it would through the shim alone, and the test above
+    /// checks that only through "exactly the launcher's environment".
+    fn bin_bash_strips_dyld() -> bool {
+        std::process::Command::new("/bin/bash")
+            .args(["-c", "printf %s \"${DYLD_FALLBACK_LIBRARY_PATH-}\""])
+            .env("DYLD_FALLBACK_LIBRARY_PATH", "/matchapack-probe")
+            .output()
+            .map(|o| o.status.success() && o.stdout.is_empty())
+            .unwrap_or(false)
     }
 
     /// An `npm` that resolves to npm's package is taken as it is: no probe,
