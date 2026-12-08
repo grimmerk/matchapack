@@ -39,7 +39,7 @@ Sources: npm [cache](https://docs.npmjs.com/cli/v12/commands/npm-cache/) and [co
 
 ## Why not hard links?
 
-A hard link is one file in many places. An edit in one checkout (a patched package, a build that writes into `node_modules`) would change every checkout and the shared copy, and all places share one set of file times and modes, so a tree could not have the times npm gives it. A copy-on-write clone is an independent file: an edit copies only the changed blocks, into that checkout. The price is a file system that clones: APFS on macOS, Btrfs or XFS (made with reflink support) on Linux.
+A hard link is one file in many places. An edit in one checkout (a patched package, a build that writes into `node_modules`) would change every checkout and the shared copy, and all places share one set of file times and modes, so a tree could not have the times npm gives it. pnpm, which hard-links first on Linux and Windows, makes the same point: a package that a lifecycle script or a patch will still write "must not share files with the store", so pnpm imports that package with a clone or a copy instead ([`packageImportMethod`](https://pnpm.io/settings/node-modules#packageimportmethod), read 2026-12-09). A copy-on-write clone is an independent file: an edit copies only the changed blocks, into that checkout. The price is a file system that clones: APFS on macOS, Btrfs or XFS (made with reflink support) on Linux.
 
 ## Does `du` show the saving?
 
@@ -67,7 +67,7 @@ Yes. For npm, `npm ci` inside a workspace member installs into the workspace roo
 
 ## Does it work on Windows?
 
-No. There is no Windows build, and nothing has been built or tested there.
+No. There is no Windows build, and nothing has been built or tested there. [#31](https://github.com/grimmerk/matchapack/issues/31) records why (NTFS cannot clone) and what support on a ReFS Dev Drive would take.
 
 ## Does my team have to change anything?
 
